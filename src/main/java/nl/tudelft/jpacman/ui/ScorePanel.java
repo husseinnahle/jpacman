@@ -69,12 +69,7 @@ public class ScorePanel extends JPanel {
     protected void refresh() {
         for (Map.Entry<Player, JLabel> entry : scoreLabels.entrySet()) {
             Player player = entry.getKey();
-            String score = "";
-            if (!player.isAlive()) {
-                score = "You died. ";
-            }
-            score += scoreFormatter.format(player);
-            entry.getValue().setText(score);
+            entry.getValue().setText(player.getDisplayText(scoreFormatter));
         }
     }
 
