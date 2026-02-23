@@ -179,18 +179,52 @@ public class Level {
         }
 
         synchronized (moveLock) {
-            unit.setDirection(direction);
-            Square location = unit.getSquare();
-            Square destination = location.getSquareAt(direction);
-
-            if (destination.isAccessibleTo(unit)) {
-                List<Unit> occupants = destination.getOccupants();
-                unit.occupy(destination);
-                for (Unit occupant : occupants) {
-                    collisions.collide(unit, occupant);
-                }
+            Square destination = attemptMove(unit, direction);
+            if (destination != null) {
+                handleCollisions(unit, destination);
             }
             updateObservers();
+        }
+    }
+
+    /**
+     * Attempts to move the given unit in the specified direction.
+     * If the destination square is accessible, the unit occupies it.
+     *
+     * @param unit
+     *            The unit to move.
+     * @param direction
+     *            The direction in which the unit should move.
+     * @return The destination square if the move was successful,
+     *         {@code null} otherwise.
+     */
+    private Square attemptMove(Unit unit, Direction direction) {
+        unit.setDirection(direction);
+
+        Square current = unit.getSquare();
+        Square destination = current.getSquareAt(direction);
+
+        if (!destination.isAccessibleTo(unit)) {
+            return null;
+        }
+
+        unit.occupy(destination);
+        return destination;
+    }
+
+    /**
+     * Handles collisions between the given unit and all occupants
+     * of the specified destination square.
+     *
+     * @param unit
+     *            The unit that has moved.
+     * @param destination
+     *            The square now occupied by the unit.
+     */
+    private void handleCollisions(Unit unit, Square destination) {
+        List<Unit> occupants = destination.getOccupants();
+        for (Unit occupant : occupants) {
+            collisions.collide(unit, occupant);
         }
     }
 
