@@ -26,15 +26,15 @@ public class DefaultPlayerInteractionMap implements CollisionMap {
      * point calculator about points to be added.
      *
      * @param pointCalculator
-     *             Strategy for calculating points.
+     *                        Strategy for calculating points.
      */
     public DefaultPlayerInteractionMap(PointCalculator pointCalculator) {
         this.pointCalculator = pointCalculator;
     }
 
     @Override
-    public void collide(Unit mover, Unit movedInto) {
-        collisions.collide(mover, movedInto);
+    public CollisionSignal collide(Unit mover, Unit movedInto) {
+        return collisions.collide(mover, movedInto);
     }
 
     /**
@@ -47,17 +47,18 @@ public class DefaultPlayerInteractionMap implements CollisionMap {
         CollisionInteractionMap collisionMap = new CollisionInteractionMap();
 
         collisionMap.onCollision(Player.class, Ghost.class,
-            (player, ghost) -> {
-                pointCalculator.collidedWithAGhost(player, ghost);
-                player.setAlive(false);
-                player.setKiller(ghost);
-            });
+                (player, ghost) -> {
+                    pointCalculator.collidedWithAGhost(player, ghost);
+                    player.kill(ghost);
+                    return CollisionSignal.PLAYER_KILLED;
+                });
 
         collisionMap.onCollision(Player.class, Pellet.class,
-            (player, pellet) -> {
-                pointCalculator.consumedAPellet(player, pellet);
-                pellet.leaveSquare();
-            });
+                (player, pellet) -> {
+                    pointCalculator.consumedAPellet(player, pellet);
+                    pellet.leaveSquare();
+                    return CollisionSignal.PELLET_CONSUMED;
+                });
         return collisionMap;
     }
 }
